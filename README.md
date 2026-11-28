@@ -1,6 +1,6 @@
 # Pettopia Online Pet Store
 
-Pettopia is a full-stack pet supplies store built with React, Spring Boot and MariaDB. It was developed as an academic project and subsequently updated as a portfolio project.
+Pettopia is a full-stack pet supplies store built with React, Spring Boot and MariaDB.
 
 Customers can browse products, manage their cart and wishlist, place orders and use loyalty points. A separate admin interface supports product management, image uploads and discount codes.
 
@@ -33,23 +33,39 @@ Customers can browse products, manage their cart and wishlist, place orders and 
 
 ## Architecture
 
-The React frontend calls the Spring Boot REST API. The backend uses Spring Data JPA to access MariaDB and groups code by feature rather than by technical layer:
+The React frontend communicates with the Spring Boot REST API through service modules. Spring Data JPA handles database access to MariaDB. The backend is organised by feature, while the frontend separates pages/components from API services:
 
 ```text
 Pettopia-Online-Pet-Store/
 ├── backend/
-│   ├── src/main/java/pettopia/com/
-│   │   ├── admin/       cart/       category/    customer/
-│   │   ├── discount/    order/      product/     review/
-│   │   ├── reward/      security/   wishlist/    config/
-│   │   └── AssignmentTwoStarterApplication.java
-│   ├── src/main/resources/
-│   └── src/test/
+│   ├── src/
+│   │   ├── main/
+│   │   │   ├── java/pettopia/com/
+│   │   │   │   ├── admin/        cart/       category/    customer/
+│   │   │   │   ├── discount/     order/      product/     review/
+│   │   │   │   ├── reward/       security/   wishlist/    config/
+│   │   │   │   └── AssignmentTwoStarterApplication.java
+│   │   │   └── resources/
+│   │   └── test/java/
+│   └── pom.xml
 ├── frontend/
+│   ├── src/
+│   │   ├── components/
+│   │   │   ├── admin/            # Admin login and product management
+│   │   │   ├── Home.jsx          # Storefront
+│   │   │   ├── ProductSearch.jsx # Product browsing
+│   │   │   ├── Cart.jsx          # Shopping cart
+│   │   │   ├── Orders.jsx        # Order history
+│   │   │   └── ...               # Account, wishlist, rewards and other views
+│   │   ├── services/             # API clients and feature-specific requests
+│   │   ├── App.jsx               # Routes and application layout
+│   │   └── main.jsx              # React entry point
+│   ├── public/
+│   └── package.json
 └── .env.example
 ```
 
-Each relevant feature contains its controller, service, repository, entity and/or DTO classes. JWT authentication and security configuration are kept in `security/`; shared web configuration is in `config/`.
+Backend feature packages contain their relevant controllers, services, repositories, entities and DTOs. JWT authentication lives under `security/`, and shared web configuration under `config/`. The React components cover customer and admin screens, with HTTP requests handled in `frontend/src/services/`.
 
 Product images are saved on the backend's local filesystem and served through `/images/...` URLs. The project is configured for local development rather than production deployment.
 
